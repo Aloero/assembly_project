@@ -12,11 +12,27 @@ CFLAGS += -fsanitize=undefined -fsanitize-undefined-trap-on-error
 
 CC += -m32 -no-pie -fno-pie
 
+ASFLAGS = -f elf32
+
 LDLIBS = -lm
 
-.PHONY: all
+.PHONY: all clean test
 
 all: integral
 
-integral: integral.c
-	$(CC) $(CFLAGS) -o $@ $< $(LDLIBS)
+integral: integral.c func.o
+	$(CC) $(CFLAGS) -o $@ $< func.o $(LDLIBS)
+
+func.o: func.asm
+	nasm $(ASFLAGS) -o $@ $<
+
+test: integral
+	./integral --test-root 1:1:-1.0:1.0:0.001:0.0
+	./integral --test-root 1:2:1.7:2.0:0.001:1.793
+	./integral --test-root 2:3:0.0:0.5:0.001:0.206
+	./integral --test-integral 1:-1.0:1.0:0.001:3.141593
+	./integral --test-integral 2:0.0:2.0:0.001:3.219
+	./integral --test-integral 3:0.0:1.0:0.001:0.632
+
+clean:
+	rm -f integral func.o
