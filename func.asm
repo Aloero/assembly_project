@@ -1,7 +1,7 @@
 section .data
-    val3 dq 3.0        ; константа 3.0
-    val6 dq 6.0        ; константа 6.0
-    val05 dq 0.5       ; константа 0.5
+    val3 dq 3.0
+    val6 dq 6.0
+    val05 dq 0.5
 
 section .text
 global f1, df1, f2, df2, f3, df3
@@ -12,7 +12,7 @@ f1:
     mov ebp, esp
     fld qword [ebp + 8]  ; x
     fld1
-    fsubp                ; x - 1
+    fsubp                ; x-1
     fld st0
     fmulp                ; (x-1)^2
     fld1
@@ -78,14 +78,14 @@ f3:
     fldl2e               ; log2(e)
     fmulp                ; -x * log2(e)
     fld st0
-    frndint              ; целая часть
-    fsub st1, st0        ; дробная часть
-    fxch
-    f2xm1                ; 2^{дробная} - 1
+    frndint              ; round(-x*log2(e))
+    fsub st1, st0        ; frac, int
+    fxch                 ; frac часть сверху
+    f2xm1                ; 2^frac - 1
     fld1
-    faddp                ; 2^{дробная}
-    fscale               ; 2^{дробная + целая} = e^{-x}
-    fstp st1             ; очистка стека
+    faddp                ; 2^frac
+    fscale               ; 2^frac * 2^int = e^{-x}
+    fstp st1
     pop ebp
     ret
 
