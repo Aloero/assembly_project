@@ -13,12 +13,12 @@ double root(afunc *f, afunc *g, afunc *df, afunc *dg,
             double a, double b, double eps1);
 double integral(afunc *f, double a, double b, double eps2);
 
-/* счётчик итераций, заполняется в root */
+/* iteration counter, set by root */
 static int iterators;
 
-/* комбинированный метод хорд и касательных
-   ищет корень F(x)=0 для F(x)=f(x)-g(x) на [a,b] с точностью eps1
-   df/dg — производные f и g */
+/* combined chord-tangent method
+   find root of F(x)=f(x)-g(x) on [a,b] with precision eps1
+   df/dg are derivatives */
 double root(afunc *f, afunc *g, afunc *df, afunc *dg,
             double a, double b, double eps1)
 {
@@ -50,8 +50,8 @@ double root(afunc *f, afunc *g, afunc *df, afunc *dg,
     return (a + b) / 2.0;
 }
 
-/* метод прямоугольников с правилом Рунге (p=1/3)
-   вычисляет ∫f(x)dx на [a,b] с точностью eps2 */
+/* midpoint rule with Runge's rule (p=1/3)
+   compute ∫f(x)dx on [a,b] with precision eps2 */
 double integral(afunc *f, double a, double b, double eps2)
 {
     int n = 10;

@@ -16,14 +16,14 @@ f1:
     fld st0
     fmulp                ; (x-1)^2
     fld1
-    faddp                ; (x-1)^2 + 1
+    faddp                ; (x-1)^2+1
     fld qword [val3]     ; 3
     fxch
-    fdivp                ; 3 / ((x-1)^2 + 1)
+    fdivp                ; 3 / ((x-1)^2+1)
     pop ebp
     ret
 
-; df1(x) = -6*(x-1) / ((x-1)^2 + 1)^2
+; df1(x) = -6*(x-1) / ((x-1)^2+1)^2
 df1:
     push ebp
     mov ebp, esp
@@ -38,11 +38,11 @@ df1:
     fld st0
     fmulp                ; ((x-1)^2+1)^2, x-1
     fld qword [val6]     ; 6
-    fchs                 ; -6
+    fchs                 ; -6, denom, x-1
     fxch st2
-    fmulp st2, st0       ; -6*(x-1)
+    fmulp st2, st0       ; -6*(x-1), denom
     fxch
-    fdivrp               ; -6*(x-1) / ((x-1)^2+1)^2
+    fdivrp               ; -6*(x-1) / denom
     pop ebp
     ret
 
@@ -53,7 +53,7 @@ f2:
     fld qword [ebp + 8]  ; x
     fsqrt                ; sqrt(x)
     fld qword [val05]    ; 0.5
-    faddp                ; sqrt(x) + 0.5
+    faddp                ; sqrt(x)+0.5
     pop ebp
     ret
 
@@ -76,15 +76,15 @@ f3:
     fld qword [ebp + 8]  ; x
     fchs                 ; -x
     fldl2e               ; log2(e)
-    fmulp                ; -x * log2(e)
+    fmulp                ; -x*log2(e)
     fld st0
-    frndint              ; round(-x*log2(e))
+    frndint              ; integer part
     fsub st1, st0        ; frac, int
-    fxch                 ; frac часть сверху
+    fxch
     f2xm1                ; 2^frac - 1
     fld1
     faddp                ; 2^frac
-    fscale               ; 2^frac * 2^int = e^{-x}
+    fscale               ; 2^(frac+int) = e^{-x}
     fstp st1
     pop ebp
     ret

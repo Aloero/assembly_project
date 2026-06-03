@@ -27,11 +27,11 @@ func.o: func.asm
 	nasm $(ASFLAGS) -o $@ $<
 
 test: integral
-	./integral --test-root 1:1:-1.0:1.0:0.001:0.0
 	./integral --test-root 1:2:1.7:2.0:0.001:1.793
-	./integral --test-root 2:3:0.0:0.5:0.001:0.206
-	./integral --test-integral 1:-1.0:1.0:0.001:3.141593
-	./integral --test-integral 2:0.0:2.0:0.001:3.219
+	./integral --test-root 2:3:0.0:0.5:0.001:0.138
+	./integral --test-root 1:3:-0.25:0.0:0.001:-0.203
+	./integral --test-integral 1:-1.0:1.0:0.001:3.322
+	./integral --test-integral 2:0.0:2.0:0.001:2.886
 	./integral --test-integral 3:0.0:1.0:0.001:0.632
 
 clean:
