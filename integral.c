@@ -1,11 +1,14 @@
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include <math.h>
 #include <getopt.h>
 
-double f1(double), f2(double), f3(double);
-double df1(double), df2(double), df3(double);
+/* from func.asm */
+double f1(double);
+double f2(double);
+double f3(double);
+double df1(double);
+double df2(double);
+double df3(double);
 
 typedef double afunc(double);
 
@@ -16,9 +19,7 @@ double integral(afunc *f, double a, double b, double eps2);
 /* iteration counter, set by root */
 static int iterators;
 
-/* combined chord-tangent method
-   find root of F(x)=f(x)-g(x) on [a,b] with precision eps1
-   df/dg are derivatives */
+/* chord-tangent method for root of F(x)=f(x)-g(x) */
 double root(afunc *f, afunc *g, afunc *df, afunc *dg,
             double a, double b, double eps1)
 {
@@ -28,16 +29,22 @@ double root(afunc *f, afunc *g, afunc *df, afunc *dg,
         double Fb = f(b) - g(b);
         double mid = (a + b) / 2.0;
         double Fmid = f(mid) - g(mid);
+        /* chord at midpoint */
         double chord = Fa + (Fb - Fa) / (b - a) * (mid - a);
+        /* up=1 if F'>0, over=1 if F''>0 */
         int up = (Fa < 0);
         int over = (Fmid > chord);
         double fix;
+        /* F'F''>0 -> fix=b */
         if ((up && over) || (!up && !over))
             fix = b;
         else
             fix = a;
+        /* chord root */
         double xc = (a * Fb - b * Fa) / (Fb - Fa);
+        /* tangent root */
         double xt = fix - (f(fix) - g(fix)) / (df(fix) - dg(fix));
+        /* new interval */
         if (xc < xt) {
             a = xc;
             b = xt;
@@ -50,19 +57,20 @@ double root(afunc *f, afunc *g, afunc *df, afunc *dg,
     return (a + b) / 2.0;
 }
 
-/* midpoint rule with Runge's rule (p=1/3)
-   compute ∫f(x)dx on [a,b] with precision eps2 */
+/* midpoint rule + Runge (p=1/3) */
 double integral(afunc *f, double a, double b, double eps2)
 {
-    int n = 10;
-    double In = 0.0, I2n;
+    int n = 10;          /* n start */
+    double In = 0.0;     /* prev I_n */
+    double I2n;
     do {
         int k;
         double h = (b - a) / n;
         I2n = 0.0;
         for (k = 0; k < n; k++)
-            I2n += f(a + (k + 0.5) * h);
+            I2n += f(a + (k + 0.5) * h);  /* midpoint sum */
         I2n *= h;
+        /* Runge: |I2n-In|/3 < eps2 */
         if (fabs(I2n - In) / 3.0 < eps2)
             return I2n;
         In = I2n;
@@ -70,24 +78,28 @@ double integral(afunc *f, double a, double b, double eps2)
     } while (1);
 }
 
+/* get f1/f2/f3 by index */
 static afunc *get_func(int n)
 {
     afunc *arr[] = {f1, f2, f3};
     return arr[n - 1];
 }
 
+/* get df1/df2/df3 by index */
 static afunc *get_dfunc(int n)
 {
     afunc *arr[] = {df1, df2, df3};
     return arr[n - 1];
 }
 
+/* root with eps1=0.0001 */
 static double find_root(afunc *f, afunc *g, afunc *df, afunc *dg,
                         double a, double b)
 {
     return root(f, g, df, dg, a, b, 0.0001);
 }
 
+/* test root from arg */
 static void test_root(char *arg)
 {
     int f1n, f2n;
@@ -99,6 +111,7 @@ static void test_root(char *arg)
            fabs(result - expected) / fabs(expected));
 }
 
+/* test integral from arg */
 static void test_integral(char *arg)
 {
     int fn;
@@ -146,14 +159,20 @@ int main(int argc, char *argv[])
                "  -I, --test-integral test integral function\n");
         return 0;
     }
+
+    /* find 3 intersection points */
     double eps = 0.0001;
     int iters_root[3];
+    /* A: f1=f2 on [1.7,2.0] */
     double xA = find_root(f1, f2, df1, df2, 1.7, 2.0);
     iters_root[0] = iterators;
+    /* B: f2=f3 on [0.0,0.5] */
     double xB = find_root(f2, f3, df2, df3, 0.0, 0.5);
     iters_root[1] = iterators;
+    /* C: f1=f3 on [-0.25,0.0] */
     double xC = find_root(f1, f3, df1, df3, -0.25, 0.0);
     iters_root[2] = iterators;
+
     if (show_root) {
         printf("A (f1=f2): %.6f\n", xA);
         printf("B (f2=f3): %.6f\n", xB);
@@ -162,6 +181,8 @@ int main(int argc, char *argv[])
     if (show_iters) {
         printf("iters: %d %d %d\n", iters_root[0], iters_root[1], iters_root[2]);
     }
+
+    /* area formula */
     double area = integral(f1, xC, xB, eps) - integral(f3, xC, xB, eps)
                 + integral(f1, xB, xA, eps) - integral(f2, xB, xA, eps);
     printf("%.6f\n", area);

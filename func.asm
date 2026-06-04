@@ -38,11 +38,11 @@ df1:
     fld st0
     fmulp                ; ((x-1)^2+1)^2, x-1
     fld qword [val6]     ; 6
-    fchs                 ; -6, denom, x-1
+    fchs                 ; -6, ((x-1)^2+1)^2, x-1
     fxch st2
-    fmulp st2, st0       ; -6*(x-1), denom
+    fmulp st2, st0       ; -6*(x-1), ((x-1)^2+1)^2
     fxch
-    fdivrp               ; -6*(x-1) / denom
+    fdivrp               ; -6*(x-1) / ((x-1)^2+1)^2
     pop ebp
     ret
 
@@ -78,7 +78,7 @@ f3:
     fldl2e               ; log2(e)
     fmulp                ; -x*log2(e)
     fld st0
-    frndint              ; integer part
+    frndint
     fsub st1, st0        ; frac, int
     fxch
     f2xm1                ; 2^frac - 1
