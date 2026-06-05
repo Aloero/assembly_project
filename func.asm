@@ -95,16 +95,16 @@ df3:
     mov ebp, esp
     fld qword [ebp + 8]  ; x
     fchs                 ; -x
-    fldl2e
-    fmulp
+    fldl2e               ; log2(e)
+    fmulp                ; -x * log2(e)
     fld st0
-    frndint
-    fsub st1, st0
+    frndint              ; integer part
+    fsub st1, st0        ; frac, int
     fxch
-    f2xm1
+    f2xm1                ; 2^frac - 1
     fld1
-    faddp
-    fscale
+    faddp                ; 2^frac
+    fscale               ; 2^(frac+int) = e^{-x}
     fstp st1
     fchs                 ; -e^{-x}
     pop ebp
