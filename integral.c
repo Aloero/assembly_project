@@ -183,7 +183,7 @@ int main(int argc, char *argv[])
     }
 
     /* area formula */
-    double area = integral(f1, xC, xB, eps) - integral(f3, xC, xB, eps)
+    double area = integral(f3, xC, xB, eps) - integral(f1, xC, xB, eps)
                 + integral(f1, xB, xA, eps) - integral(f2, xB, xA, eps);
     printf("%.6f\n", area);
     return 0;
