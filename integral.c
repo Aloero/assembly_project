@@ -19,14 +19,6 @@ double integral(afunc *f, double a, double b, double eps2);
 /* iteration counter, set by root */
 static int iterators;
 
-#ifdef BISECTION
-/* TODO: implement bisection */
-double root(afunc *f, afunc *g, afunc *df, afunc *dg,
-            double a, double b, double eps1)
-{
-    return 0.0;
-}
-#else
 /* chord-tangent method for root of F(x)=f(x)-g(x) */
 double root(afunc *f, afunc *g, afunc *df, afunc *dg,
             double a, double b, double eps1)
@@ -64,7 +56,6 @@ double root(afunc *f, afunc *g, afunc *df, afunc *dg,
     }
     return (a + b) / 2.0;
 }
-#endif
 
 /* midpoint rule + Runge (p=1/3) */
 double integral(afunc *f, double a, double b, double eps2)
@@ -80,7 +71,7 @@ double integral(afunc *f, double a, double b, double eps2)
             I2n += f(a + (k + 0.5) * h);  /* midpoint sum */
         I2n *= h;
         /* Runge: |I2n-In|/3 < eps2 */
-        if (fabs(I2n - In) / 2.0 < eps2)
+        if (fabs(I2n - In) / 3.0 < eps2)
             return I2n;
         In = I2n;
         n *= 2;
