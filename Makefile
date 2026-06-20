@@ -23,6 +23,9 @@ all: integral
 integral: integral.c func.o
 	$(CC) $(CFLAGS) -o $@ $< func.o $(LDLIBS)
 
+integral-bisection: integral.c func.o
+	$(CC) $(CFLAGS) -DBISECTION -o $@ $< func.o $(LDLIBS)
+
 func.o: func.asm
 	nasm $(ASFLAGS) -o $@ $<
 
